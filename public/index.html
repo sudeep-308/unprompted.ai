@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unprompted AI — Voice & Communication Coach</title>
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#7c3aed" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-logo">U</div>
+          <div>
+            <span class="brand-name">Unprompted</span>
+            <span class="brand-tag">AI Voice & Communication Coach</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-sample" class="btn btn-ghost">▶ Try Sample Speech</button>
+          <button id="btn-settings" class="btn btn-ghost">⚙ AI Settings</button>
+        </div>
+      </header>
+
+      <main class="main-container">
+        <!-- Mode Selector -->
+        <div class="mode-bar" role="tablist">
+          <button class="mode-pill active" data-mode="off-the-cuff">Off the Cuff</button>
+          <button class="mode-pill" data-mode="deep-research">Deep Research</button>
+          <button class="mode-pill" data-mode="free-speak">Free Speak / Custom Topic</button>
+        </div>
+
+        <!-- Prompt Card (Unprompted Wheel + Dual Timers) -->
+        <section class="prompt-card" id="prompt-section">
+          <div id="prompt-preset-view">
+            <div class="prompt-top">
+              <span class="prompt-cat" id="prompt-category">Off the Cuff</span>
+              <div class="wheel-actions">
+                <select id="category-filter" class="select-sm" aria-label="Filter topic category">
+                  <option value="all">All Categories</option>
+                  <option value="Science & Tech">Science &amp; Tech</option>
+                  <option value="Psychology">Psychology</option>
+                  <option value="Economics">Economics</option>
+                  <option value="Communication">Communication</option>
+                  <option value="Leadership">Leadership</option>
+                  <option value="Daily Life">Daily Life</option>
+                </select>
+                <button id="btn-spin" class="btn btn-secondary btn-sm">🎲 Spin the Wheel</button>
+              </div>
+            </div>
+            <h1 class="prompt-title" id="prompt-title"></h1>
+            <p class="prompt-desc" id="prompt-desc"></p>
+            <div class="prompt-tips" id="prompt-tips"></div>
+
+            <!-- Two-Phase Adjustable Timers (Prep/Research + Speak) -->
+            <div class="phase-timers">
+              <div class="phase-box">
+                <span class="phase-label" id="prep-phase-label">Prep / Research Timer</span>
+                <div class="phase-controls">
+                  <select id="prep-duration" class="select-sm" aria-label="Prep duration">
+                    <option value="0">0s (Zero Prep)</option>
+                    <option value="15" selected>15s (Impromptu)</option>
+                    <option value="60">1 min</option>
+                    <option value="180">3 min (Deep Research)</option>
+                    <option value="300">5 min (Deep Research)</option>
+                  </select>
+                  <button id="btn-prep-timer" class="btn btn-ghost btn-sm">▶ Start Prep</button>
+                  <span id="prep-countdown" class="phase-clock">0:15</span>
+                </div>
+              </div>
+              <div class="phase-box">
+                <span class="phase-label">Speaking Target</span>
+                <div class="phase-controls">
+                  <select id="speak-duration" class="select-sm" aria-label="Speaking duration">
+                    <option value="60" selected>1 min</option>
+                    <option value="120">2 min</option>
+                    <option value="180">3 min</option>
+                    <option value="300">5 min</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="prompt-custom-view" class="custom-topic-box hidden">
+            <label for="custom-topic-input">Your Speaking Topic</label>
+            <input
+              id="custom-topic-input"
+              type="text"
+              value="My communication topic"
+              placeholder="Enter any topic you want to practice speaking about..."
+            />
+          </div>
+        </section>
+
+        <!-- Voice Recorder Studio -->
+        <section class="studio-card">
+          <div class="studio-controls">
+            <div class="rec-left">
+              <button id="btn-record" class="btn btn-record">🎙 Start Recording Voice</button>
+              <button id="btn-stop" class="btn btn-stop hidden">⏹ Stop Recording</button>
+              <label class="btn btn-ghost btn-sm upload-label" for="audio-upload">
+                📁 Upload Audio
+                <input id="audio-upload" type="file" accept="audio/*" class="hidden" />
+              </label>
+              <div class="timer-badge">
+                <span>⏱</span>
+                <span id="timer-display">0:00</span>
+                <span class="muted" id="timer-target">/ 1:00</span>
+              </div>
+            </div>
+
+            <div class="visualizer" id="visualizer" aria-label="Audio input level">
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+              <span class="vis-bar"></span>
+            </div>
+
+            <div class="rec-right">
+              <button id="btn-reset" class="btn btn-ghost">↺ Reset</button>
+              <button id="btn-analyze" class="btn btn-primary" disabled>
+                ✨ Analyze &amp; Get Feedback
+              </button>
+            </div>
+          </div>
+
+          <div id="speech-warning" class="alert-banner hidden">
+            Live browser speech-to-text is unavailable in this browser. Your audio still records,
+            and you can type or paste your transcript below or connect Gemini AI in Settings.
+          </div>
+          <div id="error-banner" class="alert-banner error hidden"></div>
+
+          <div class="transcript-editor">
+            <div class="editor-header">
+              <span>Live Spoken Transcript (Editable)</span>
+              <span class="muted" id="word-count-label">0 words</span>
+            </div>
+            <textarea
+              id="transcript-input"
+              rows="4"
+              placeholder="Click 'Start Recording Voice' and speak naturally — or click 'Try Sample Speech' above to see an instant full report..."
+            ></textarea>
+          </div>
+
+          <div id="inline-audio-wrap" class="inline-audio hidden">
+            <span>Recorded Audio:</span>
+            <audio id="inline-audio" controls></audio>
+          </div>
+        </section>
+
+        <!-- Feedback Dashboard -->
+        <section id="dashboard" class="dashboard hidden"></section>
+
+        <!-- Communication Accuracy & Progress Tracker (IndexedDB) -->
+        <section id="progress-section" class="history-card hidden">
+          <div class="progress-header">
+            <div>
+              <span class="badge-pill">💾 Saved in Browser Database (IndexedDB)</span>
+              <h3>📈 Communication Accuracy &amp; Improvement Tracker</h3>
+            </div>
+            <button id="btn-clear-db" class="btn btn-ghost btn-sm">🗑 Clear Database</button>
+          </div>
+
+          <div id="progress-kpis" class="scores-grid"></div>
+
+          <div class="chart-card">
+            <div class="chart-legend">
+              <span class="legend-item"><i style="background:#7c3aed"></i> Overall %</span>
+              <span class="legend-item"><i style="background:#06b6d4"></i> Pronunciation %</span>
+              <span class="legend-item"><i style="background:#10b981"></i> Grammar %</span>
+              <span class="legend-item"><i style="background:#f59e0b"></i> Clarity %</span>
+            </div>
+            <div id="progress-chart" class="progress-chart-wrap"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Topic</th>
+                  <th>Overall</th>
+                  <th>Pronunciation</th>
+                  <th>Grammar</th>
+                  <th>Clarity</th>
+                  <th>Pace</th>
+                  <th>Audio</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>✨ AI Engine Settings</h3>
+          <button id="btn-close-settings" class="btn-icon">✕</button>
+        </div>
+        <p class="muted">
+          Unprompted AI works out-of-the-box with its built-in linguistic engine. Optionally add a
+          <strong>Gemini API Key</strong> to analyze your actual recorded audio for deeper accent,
+          pronunciation, grammar, and topic coaching.
+        </p>
+        <label class="modal-label" for="gemini-key-input">
+          Gemini API Key (stored locally in your browser)
+        </label>
+        <input id="gemini-key-input" type="password" placeholder="AIza..." />
+        <div class="modal-actions">
+          <button id="btn-save-settings" class="btn btn-primary">Save &amp; Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Unprompted AI — Voice & Communication Coach",
+  "short_name": "Unprompted AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0d13",
+  "theme_color": "#7c3aed",
+  "description": "Impromptu speaking challenge with voice recording, pronunciation feedback, grammar improvement, and topic coaching."
+}
