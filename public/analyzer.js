@@ -516,10 +516,53 @@ export function analyzeLocally({
   const fillerCount = deliveryMistakes
     .filter((m) => m.type === 'filler')
     .reduce((acc, m) => acc + m.count, 0);
+  const repetitionCount = deliveryMistakes
+    .filter((m) => m.type === 'repetition')
+    .reduce((acc, m) => acc + m.count, 0);
 
-  const pronunciationScore = Math.max(55, 98 - pronunciationIssues.length * 7);
-  const grammarScore = Math.max(50, 98 - grammarIssues.length * 8);
-  const clarityScore = Math.max(50, 96 - fillerCount * 4);
+  // Dynamic Pronunciation Score (uses SpeechRecognition confidence + issue density + articulation depth)
+  const validConf = wordTimings.filter((w) => typeof w.confidence === 'number' && w.confidence > 0);
+  const avgConfidence = validConf.length
+    ? validConf.reduce((sum, w) => sum + w.confidence, 0) / validConf.length
+    : 0.88;
+  const avgWordLen = wordCount
+    ? words.reduce((sum, w) => sum + w.replace(/[^a-zA-Z]/g, '').length, 0) / wordCount
+    : 4;
+  const pronBase = Math.round(avgConfidence * 100);
+  const pronComplexityBonus = Math.min(6, Math.max(0, Math.round((avgWordLen - 4) * 3)));
+  const pronunciationScore = Math.max(
+    40,
+    Math.min(99, pronBase + pronComplexityBonus - pronunciationIssues.length * 6)
+  );
+
+  // Dynamic Grammar Score (error density + vocabulary diversity + sentence structure)
+  const cleanWords = words.map((w) => w.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
+  const uniqueRatio = cleanWords.length ? new Set(cleanWords).size / cleanWords.length : 0.5;
+  const grammarDensityPenalty = (grammarIssues.length / Math.max(wordCount, 10)) * 180;
+  const lengthAdjustment = wordCount < 15 ? -12 : wordCount < 30 ? -5 : 0;
+  const vocabBonus = Math.round(Math.min(8, uniqueRatio * 10));
+  const grammarScore = Math.max(
+    40,
+    Math.min(99, Math.round(90 + vocabBonus + lengthAdjustment - grammarDensityPenalty))
+  );
+
+  // Dynamic Clarity & Fluency Score (filler density + pacing + substance)
+  const fillerRatioPenalty = (fillerCount / Math.max(wordCount, 10)) * 160;
+  const pacePenalty =
+    wordsPerMinute > 170
+      ? Math.min(18, Math.round((wordsPerMinute - 165) * 0.4))
+      : wordsPerMinute < 100
+      ? Math.min(18, Math.round((105 - wordsPerMinute) * 0.35))
+      : 0;
+  const substanceBonus = wordCount >= 50 ? 4 : wordCount >= 25 ? 0 : -10;
+  const clarityScore = Math.max(
+    40,
+    Math.min(
+      99,
+      Math.round(94 + substanceBonus - fillerRatioPenalty - repetitionCount * 5 - pacePenalty)
+    )
+  );
+
   const overallScore = Math.round((pronunciationScore + grammarScore + clarityScore) / 3);
 
   return {

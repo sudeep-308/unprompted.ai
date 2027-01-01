@@ -857,6 +857,42 @@ body {
   cursor: pointer;
 }
 
+.studio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.studio-heading {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.studio-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.btn-lg {
+  padding: 13px 18px;
+  font-size: 15px;
+  justify-content: center;
+}
+
+.visualizer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
 .progress-header {
   display: flex;
   justify-content: space-between;

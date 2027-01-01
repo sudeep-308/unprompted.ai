@@ -94,23 +94,30 @@
           </div>
         </section>
 
-        <!-- Voice Recorder Studio -->
+        <!-- Voice Recorder & Upload Studio -->
         <section class="studio-card">
-          <div class="studio-controls">
-            <div class="rec-left">
-              <button id="btn-record" class="btn btn-record">🎙 Start Recording Voice</button>
-              <button id="btn-stop" class="btn btn-stop hidden">⏹ Stop Recording</button>
-              <label class="btn btn-ghost btn-sm upload-label" for="audio-upload">
-                📁 Upload Audio
-                <input id="audio-upload" type="file" accept="audio/*" class="hidden" />
-              </label>
-              <div class="timer-badge">
-                <span>⏱</span>
-                <span id="timer-display">0:00</span>
-                <span class="muted" id="timer-target">/ 1:00</span>
-              </div>
+          <div class="studio-header">
+            <div>
+              <h2 class="studio-heading">Record or Upload Your Voice</h2>
+              <p class="muted">Speak on the topic above — when you click Stop, your speech is automatically analyzed and saved.</p>
             </div>
+            <div class="timer-badge">
+              <span>⏱</span>
+              <span id="timer-display">0:00</span>
+              <span class="muted" id="timer-target">/ 1:00</span>
+            </div>
+          </div>
 
+          <div class="studio-actions-grid">
+            <button id="btn-record" class="btn btn-record btn-lg">🎙 Start Recording Voice</button>
+            <button id="btn-stop" class="btn btn-stop btn-lg hidden">⏹ Stop &amp; Analyze Speech</button>
+            <label class="btn btn-secondary btn-lg upload-label" for="audio-upload">
+              📁 Upload Voice File (.mp3, .wav, .m4a)
+              <input id="audio-upload" type="file" accept="audio/*" class="hidden" />
+            </label>
+          </div>
+
+          <div class="visualizer-row">
             <div class="visualizer" id="visualizer" aria-label="Audio input level">
               <span class="vis-bar"></span>
               <span class="vis-bar"></span>
@@ -121,11 +128,10 @@
               <span class="vis-bar"></span>
               <span class="vis-bar"></span>
             </div>
-
             <div class="rec-right">
-              <button id="btn-reset" class="btn btn-ghost">↺ Reset</button>
+              <button id="btn-reset" class="btn btn-ghost btn-sm">↺ Clear</button>
               <button id="btn-analyze" class="btn btn-primary" disabled>
-                ✨ Analyze &amp; Get Feedback
+                ✨ Analyze Speech
               </button>
             </div>
           </div>

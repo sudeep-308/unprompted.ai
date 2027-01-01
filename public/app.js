@@ -34,6 +34,7 @@ let stream = null;
 let timerId = null;
 let rafId = null;
 let audioCtx = null;
+let autoAnalyzeAfterStop = false;
 
 // Elements
 const els = {
@@ -151,8 +152,12 @@ function setVisualizerLevel(level) {
   });
 }
 
-function stopRecording() {
+function stopRecording(shouldAutoAnalyze = false) {
+  autoAnalyzeAfterStop = Boolean(shouldAutoAnalyze);
   state.isRecording = false;
+  if (state.interimTranscript.trim()) {
+    state.transcript = `${state.transcript} ${state.interimTranscript}`.trim();
+  }
   state.interimTranscript = '';
   els.btnRecord.classList.remove('hidden');
   els.btnStop.classList.add('hidden');
@@ -173,7 +178,8 @@ function stopRecording() {
     } catch {}
     recognition = null;
   }
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+  const hasActiveRecorder = mediaRecorder && mediaRecorder.state !== 'inactive';
+  if (hasActiveRecorder) {
     mediaRecorder.stop();
   }
   if (stream) {
@@ -185,6 +191,11 @@ function stopRecording() {
     audioCtx = null;
   }
   updateTranscriptUI();
+
+  if (!hasActiveRecorder && autoAnalyzeAfterStop) {
+    autoAnalyzeAfterStop = false;
+    if (state.transcript.trim()) runAnalysis();
+  }
 }
 
 async function startRecording() {
@@ -231,6 +242,20 @@ async function startRecording() {
       state.audioUrl = URL.createObjectURL(blob);
       els.inlineAudio.src = state.audioUrl;
       els.inlineAudioWrap.classList.remove('hidden');
+
+      if (autoAnalyzeAfterStop) {
+        autoAnalyzeAfterStop = false;
+        setTimeout(() => {
+          if (state.transcript.trim() || (state.geminiKey.trim() && state.audioBlob)) {
+            runAnalysis();
+          } else {
+            showError(
+              'Voice recorded and ready! Type or paste what you spoke below (or add a Gemini API key in AI Settings for automatic audio transcription), then click Analyze Speech.'
+            );
+            els.transcriptInput.focus();
+          }
+        }, 180);
+      }
     };
     mediaRecorder.start(250);
 
@@ -824,8 +849,8 @@ async function runAnalysis(overrideText, overrideDuration, overrideTitle) {
     renderDashboard();
     renderHistory();
   } finally {
-    els.btnAnalyze.textContent = '✨ Analyze & Get Feedback';
-    els.btnAnalyze.disabled = false;
+    els.btnAnalyze.textContent = '✨ Analyze Speech';
+    els.btnAnalyze.disabled = !els.transcriptInput.value.trim();
   }
 }
 
@@ -905,7 +930,7 @@ els.audioUpload.addEventListener('change', (e) => {
 });
 
 els.btnRecord.addEventListener('click', startRecording);
-els.btnStop.addEventListener('click', stopRecording);
+els.btnStop.addEventListener('click', () => stopRecording(true));
 
 els.btnReset.addEventListener('click', () => {
   stopRecording();
